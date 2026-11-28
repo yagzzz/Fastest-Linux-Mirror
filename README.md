@@ -1,10 +1,14 @@
-# Fastest Linux Mirror
+# Fastest Linux Mirror · MirrorBench
 
-Fastest Linux Mirror (MirrorBench) is a desktop tool for comparing Linux package mirrors from your connection. It measures TCP connection latency and downloads up to 512 KiB of repository metadata from each mirror. Results are ranked by measured throughput in MiB/s.
+Compare package mirrors from your own connection. MirrorBench measures TCP latency and downloads a bounded amount of repository metadata, then ranks mirrors by observed throughput. It can generate package-manager configuration for a selected mirror.
 
-## Install and run
+![MirrorBench desktop window showing measured Debian mirrors](docs/screenshots/benchmark.png)
 
-Use Python 3.10 or newer with a PyQt6 wheel for your platform.
+The screenshot shows a single run against a small set of Debian mirrors. Rankings depend on your network, mirror load and the size of the metadata returned.
+
+## Install
+
+Use Python 3.10 or later with PyQt6 available for your platform.
 
 ```sh
 git clone https://github.com/yagzzz/Fastest-Linux-Mirror.git
@@ -13,22 +17,31 @@ python -m pip install .
 python -m mirrorbench
 ```
 
-On Linux, `./run.sh` also creates a virtual environment and launches the application. Debian-based desktop systems may need the `libxcb-cursor0` package.
+On Linux, `./run.sh` can create a virtual environment and start the application. Debian-based desktop environments may also need the `libxcb-cursor0` system package.
 
-## Benchmark a mirror
+## Run a benchmark
 
 1. Choose a distribution and release.
-2. Select **Start Test** and wait for the ranking to settle.
-3. Select a mirror and use **Apply** to review and copy the package manager configuration. The application leaves your system configuration untouched.
+2. Select **Start Test**. Results appear as mirror checks finish.
+3. Select a measured mirror and choose **Apply** to see the suggested configuration.
+4. Review the snippet before copying it into your package-manager configuration.
 
-A benchmark uses the actual repository metadata served by the mirror. Very small metadata files and simultaneous network activity can affect rankings. HTTPS mirrors with invalid certificates are reported as errors. Some providers use a bundled mirror list if their upstream directory is unavailable. Benchmarking requires a network connection.
+Distribution providers include Debian, Ubuntu, Linux Mint, Arch, Manjaro, Fedora, openSUSE, CentOS Stream, Rocky Linux, AlmaLinux, Kali, Alpine, Void Linux and Pardus.
 
-Supported distributions include Ubuntu, Debian, Linux Mint, Arch, Manjaro, Fedora, openSUSE, CentOS Stream, Rocky Linux, AlmaLinux, Kali, Alpine, Void Linux and Pardus.
+## How measurements work
 
-## Development
+- **Latency** measures the time to establish a TCP connection to the mirror.
+- **Throughput** measures up to 512 KiB of distribution metadata and reports the result in MiB/s.
+- **HTTPS** uses certificate verification. Connection, certificate and HTTP failures appear in the result table.
+- **Cancellation** stops queued work and lets running operations finish or reach their timeouts.
+- **Configuration** is shown as a snippet for review. Apply opens a dialog without writing system files.
 
-Run `python -m unittest discover -s tests -v` from the checkout. For a mirror issue, include the distribution, release, mirror URL and displayed error.
+## Develop and test
 
-The app contacts upstream mirror directories and the mirrors it benchmarks. It includes no analytics or telemetry.
+```sh
+python -m unittest discover -s tests -v
+```
 
-[MIT License](LICENSE)
+The Qt interface is in `mirrorbench/gui/`, the benchmark engine is in `mirrorbench/core/`, and distribution definitions are in `mirrorbench/providers/`. When filing a mirror issue, include the distribution, release, mirror URL and displayed result.
+
+The application contacts mirror directories and benchmark targets. [MIT License](LICENSE)
