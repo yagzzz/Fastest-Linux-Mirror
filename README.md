@@ -8,7 +8,14 @@ The screenshot shows a single run against a small set of Debian mirrors. Ranking
 
 ## Install
 
-Use Python 3.10 or later with PyQt6 available for your platform.
+Use Python 3.10 or later with PyQt6 available for your platform. Download the Python wheel from the [v1.1.0 release](https://github.com/yagzzz/Fastest-Linux-Mirror/releases/tag/v1.1.0), then run:
+
+```sh
+python -m pip install ./mirrorbench-1.1.0-py3-none-any.whl
+python -m mirrorbench
+```
+
+To run from a source checkout:
 
 ```sh
 git clone https://github.com/yagzzz/Fastest-Linux-Mirror.git
@@ -35,6 +42,10 @@ Distribution providers include Debian, Ubuntu, Linux Mint, Arch, Manjaro, Fedora
 - **HTTPS** uses certificate verification. Connection, certificate and HTTP failures appear in the result table.
 - **Cancellation** stops queued work and lets running operations finish or reach their timeouts.
 - **Configuration** is shown as a snippet for review. Apply opens a dialog without writing system files.
+
+## Share a benchmark result
+
+Try one distribution and release on your own network. If a mirror fails or returns a surprising result, repeat the test once and compare the displayed values. Use the [benchmark feedback form](https://github.com/yagzzz/Fastest-Linux-Mirror/issues/new?template=benchmark-feedback.yml) to share the app version, distribution, public mirror hostname and displayed result.
 
 ## Develop and test
 

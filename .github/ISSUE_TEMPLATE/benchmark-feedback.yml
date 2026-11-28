@@ -1,0 +1,30 @@
+name: Benchmark feedback
+description: Share a benchmark result or report a mirror that does not work.
+title: "[Benchmark] "
+body:
+  - type: input
+    id: distribution
+    attributes:
+      label: Distribution and release
+      placeholder: Debian 12 Bookworm
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App version and operating system
+      placeholder: MirrorBench 1.1.0 on Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Benchmark result
+      description: Include the public mirror hostname and its displayed result. Omit private addresses, credentials and network logs.
+      placeholder: deb.debian.org — 12.4 MiB/s
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior or additional context
