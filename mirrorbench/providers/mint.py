@@ -27,7 +27,7 @@ RELEASES = [
 ]
 DEFAULT_RELEASE = "22.1"
 RELEASE_LABELS = {
-    "22.1": "22.1 Xia ★",
+    "22.1": "22.1 Xia",
     "22":   "22 Wilma",
     "21.3": "21.3 Virginia",
     "21.2": "21.2 Victoria",

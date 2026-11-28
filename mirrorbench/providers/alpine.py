@@ -20,7 +20,7 @@ RELEASES = ["edge", "3.21", "3.20", "3.19", "3.18", "3.17"]
 DEFAULT_RELEASE = "3.21"
 RELEASE_LABELS = {
     "edge": "Edge (Rolling)",
-    "3.21": "3.21 (Stable) ★",
+    "3.21": "3.21 (Stable)",
     "3.20": "3.20",
     "3.19": "3.19",
     "3.18": "3.18 (LTS)",

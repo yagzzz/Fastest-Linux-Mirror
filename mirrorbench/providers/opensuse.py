@@ -24,7 +24,7 @@ RELEASES = [
 ]
 DEFAULT_RELEASE = "tumbleweed"
 RELEASE_LABELS = {
-    "tumbleweed": "Tumbleweed (Rolling) ★",
+    "tumbleweed": "Tumbleweed (Rolling)",
     "leap/15.7":  "Leap 15.7 (Stable)",
     "leap/15.6":  "Leap 15.6 (Oldstable)",
     "leap/15.5":  "Leap 15.5",

@@ -144,9 +144,8 @@ class MirrorTableModel(QAbstractTableModel):
 
     def _display(self, entry: MirrorEntry, col: int) -> str:
         if col == COL_COUNTRY:
-            flag = entry.flag_emoji
             country = entry.country or "--"
-            return f"{flag}  {country}"
+            return f" {country}"
         if col == COL_MIRROR:
             return entry.url
         if col == COL_SPEED:

@@ -65,19 +65,10 @@ class MirrorEntry:
     # runtime state
     status: MirrorStatus = MirrorStatus.PENDING
     latency_ms: Optional[float] = None    # TCP connect latency
-    speed_mbps: Optional[float] = None   # rolling average MB/s
-    instant_mbps: Optional[float] = None # last instantaneous MB/s sample
+    speed_mbps: Optional[float] = None   # rolling average MiB/s
+    instant_mbps: Optional[float] = None # last instantaneous MiB/s sample
     error_msg: str = ""
     samples: list[float] = field(default_factory=list)  # speed sample history
-
-    @property
-    def flag_emoji(self) -> str:
-        """Convert ISO country code to flag emoji."""
-        code = self.country_code.upper()
-        if len(code) != 2 or not code.isalpha():
-            return "🌐"
-        return chr(0x1F1E6 + ord(code[0]) - ord('A')) + \
-               chr(0x1F1E6 + ord(code[1]) - ord('A'))
 
     @property
     def display_speed(self) -> str:
@@ -85,14 +76,14 @@ class MirrorEntry:
             return ""
         if self.status == MirrorStatus.TESTING:
             if self.instant_mbps is not None:
-                return f"⟳ {self.instant_mbps:.2f} MB/s"
+                return f"{self.instant_mbps:.2f} MiB/s"
             return "Testing…"
         if self.status == MirrorStatus.ERROR:
             return f"Error: {self.error_msg[:30]}"
         if self.status == MirrorStatus.SKIPPED:
             return "Skipped"
         if self.speed_mbps is not None:
-            return f"{self.speed_mbps:.2f} MB/s"
+            return f"{self.speed_mbps:.2f} MiB/s"
         return "—"
 
     @property

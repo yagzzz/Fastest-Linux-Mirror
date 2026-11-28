@@ -2,7 +2,7 @@
 MirrorBench – Main Window
 =========================
 Linux Mint–inspired mirror speed tester.
-Dark UI · Live MB/s · Real-time row re-ranking · Top-10 highlight.
+Dark UI · Live MiB/s · Real-time row re-ranking · Top-10 highlight.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ class _SnippetDialog(QDialog):
         layout.addWidget(self.text_edit)
 
         btns = QDialogButtonBox()
-        copy_btn = QPushButton("📋  Copy to Clipboard")
+        copy_btn = QPushButton("Copy to Clipboard")
         close_btn = QPushButton("Close")
         btns.addButton(copy_btn, QDialogButtonBox.ButtonRole.ActionRole)
         btns.addButton(close_btn, QDialogButtonBox.ButtonRole.RejectRole)
@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
     Primary application window.
     Layout:
         ┌─ toolbar ───────────────────────────────────────────┐
-        │  [Distro▾] [Release▾]  [▶ Start Test] [⏹ Stop]    │
+        │  [Distro▾] [Release▾]  [Start Test] [Stop]    │
         ├─ table ─────────────────────────────────────────────┤
         │  Country │ Mirror │ Speed                           │
         │  ...                                                │
@@ -169,12 +169,12 @@ class MainWindow(QMainWindow):
 
         toolbar.addSpacing(16)
 
-        self.btn_start = QPushButton("▶  Start Test")
+        self.btn_start = QPushButton("Start Test")
         self.btn_start.setObjectName("btnStart")
         self.btn_start.setMinimumWidth(120)
         toolbar.addWidget(self.btn_start)
 
-        self.btn_stop = QPushButton("⏹  Stop")
+        self.btn_stop = QPushButton("Stop")
         self.btn_stop.setObjectName("btnStop")
         self.btn_stop.setEnabled(False)
         self.btn_stop.setMinimumWidth(90)
@@ -359,7 +359,7 @@ class MainWindow(QMainWindow):
             rel_str = f" {rel_display}" if rel_display else ""
             self.status_bar.showMessage(
                 f"Loaded {len(entries)} mirrors for {key.capitalize()}{rel_str}."
-                "  Click ▶ Start Test to begin."
+                "  Click Start Test to begin."
             )
 
         t = threading.Thread(target=lambda: _done(_fetch()), daemon=True)
@@ -418,22 +418,8 @@ class MainWindow(QMainWindow):
 
     def _on_stop(self):
         self._runner.stop()
-        self._resort_timer.stop()
-        self._testing = False
         self.btn_stop.setEnabled(False)
-        self.btn_start.setEnabled(True)
-        self.combo_distro.setEnabled(True)
-        key = self.combo_distro.currentData() or "ubuntu"
-        try:
-            prov = providers.get_provider(key)
-            if getattr(prov, "RELEASES", []):
-                self.combo_release.setEnabled(True)
-        except Exception:
-            pass
-        self.status_bar.showMessage(
-            f"Stopped.  {self._done_count}/{self._total_count} mirrors tested."
-        )
-        self._finalise()
+        self.status_bar.showMessage("Stopping mirror tests…")
 
     # ── Live update handlers ─────────────────────────────────────────────────
 
@@ -447,6 +433,8 @@ class MainWindow(QMainWindow):
     def _on_mirror_done(self, entry: MirrorEntry) -> None:
         self._done_count += 1
         self.table_model.notify_row_changed(entry)
+        if not self.btn_stop.isEnabled():
+            return
         self.status_bar.showMessage(
             f"Testing {self._done_count}/{self._total_count} mirrors…"
         )
@@ -471,9 +459,9 @@ class MainWindow(QMainWindow):
 
         done  = sum(1 for e in self._entries if e.status == MirrorStatus.DONE)
         error = sum(1 for e in self._entries if e.status == MirrorStatus.ERROR)
+        skipped = sum(e.status == MirrorStatus.SKIPPED for e in self._entries)
         self.status_bar.showMessage(
-            f"Done — {done} mirrors measured, {error} errors.  "
-            "Top 10 highlighted in green."
+            f"{done} measured, {error} errors, {skipped} skipped."
         )
 
     def _finalise(self):

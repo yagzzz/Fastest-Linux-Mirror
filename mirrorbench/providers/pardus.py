@@ -22,7 +22,7 @@ RELEASES = [
 ]
 DEFAULT_RELEASE = "yirmiuc"
 RELEASE_LABELS = {
-    "yirmiuc":    "23 Yirmüç (Güncel) ★",
+    "yirmiuc":    "23 Yirmüç (Güncel)",
     "yirmiuc-1":  "23.1",
     "yirmiuc-2":  "23.2",
     "yirmiiki":   "21 Yirmiiki (LTS)",

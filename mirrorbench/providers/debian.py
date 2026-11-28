@@ -26,7 +26,7 @@ RELEASES = [
 DEFAULT_RELEASE = "trixie"
 RELEASE_LABELS = {
     "forky":    "14 Forky (Testing)",
-    "trixie":   "13 Trixie (Stable) ★",
+    "trixie":   "13 Trixie (Stable)",
     "bookworm": "12 Bookworm (Oldstable)",
     "bullseye": "11 Bullseye (LTS)",
     "sid":      "Sid (Unstable)",

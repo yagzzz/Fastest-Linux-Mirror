@@ -19,7 +19,7 @@ NAME = "CentOS Stream"
 RELEASES = ["10", "9"]
 DEFAULT_RELEASE = "10"
 RELEASE_LABELS = {
-    "10": "Stream 10 (Current) ★",
+    "10": "Stream 10 (Current)",
     "9":  "Stream 9",
 }
 # Informational only; get_test_path() is used by the runner

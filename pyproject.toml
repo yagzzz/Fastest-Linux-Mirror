@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "mirrorbench"
-version = "1.0.0"
+version = "1.1.0"
 description = "Multi-distro Linux mirror speed tester – native desktop GUI"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "MirrorBench contributors" }]
 keywords = ["mirrors", "linux", "benchmark", "speed", "ubuntu", "debian", "arch"]
@@ -15,7 +15,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: X11 Applications :: Qt",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: MacOS",
@@ -46,6 +45,9 @@ mirrorbench-gui = "mirrorbench_gui:main"
 
 [project.gui-scripts]
 mirrorbench = "mirrorbench_gui:main"
+
+[tool.setuptools]
+py-modules = ["mirrorbench_gui"]
 
 [tool.setuptools.packages.find]
 where = ["."]

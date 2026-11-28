@@ -13,7 +13,7 @@ from __future__ import annotations
 import socket
 import time
 import threading
-from typing import Callable, Optional
+from typing import Optional
 from urllib.parse import urlparse
 import ssl
 import urllib.request
@@ -31,11 +31,7 @@ SAMPLE_INTERVAL   = 0.35   # seconds between speed samples (UI update trigger)
 MAX_CONCURRENCY   = 20     # semaphore limit
 CHUNK_SIZE        = 16_384  # 16 KB read chunks
 
-# SSL context – skip certificate verification so mirrors with expired/self-signed
-# certs still get measured (common on university and older mirrors).
 _SSL_CTX = ssl.create_default_context()
-_SSL_CTX.check_hostname = False
-_SSL_CTX.verify_mode    = ssl.CERT_NONE
 
 
 def _tcp_latency(host: str, port: int, timeout: float = CONNECT_TIMEOUT) -> Optional[float]:
@@ -74,30 +70,27 @@ class MirrorTester(QObject):
 
     def run(self) -> None:
         entry = self.entry
-        entry.status = MirrorStatus.TESTING
-        entry.samples.clear()
-        entry.speed_mbps = None
-        entry.instant_mbps = None
-
-        parsed = urlparse(entry.url)
-        host = parsed.hostname or ""
-        port = parsed.port or _port_for_scheme(parsed.scheme)
-
-        # 1) TCP latency
-        entry.latency_ms = _tcp_latency(host, port)
-        if entry.latency_ms is None and entry.url.startswith("https"):
-            # try fallback on port 80
-            entry.latency_ms = _tcp_latency(host, 80)
-
         if self.stop_event.is_set():
             entry.status = MirrorStatus.SKIPPED
             self.test_finished.emit(entry)
             return
 
-        # 2) Throughput
-        test_url = entry.url.rstrip("/") + "/" + self.test_path.lstrip("/")
+        entry.status = MirrorStatus.TESTING
+        entry.samples.clear()
+        entry.speed_mbps = None
+        entry.instant_mbps = None
+        entry.latency_ms = None
+        entry.error_msg = ""
+
         try:
-            self._measure_speed(test_url)
+            parsed = urlparse(entry.url)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                raise ValueError("Expected an HTTP or HTTPS mirror URL")
+            port = parsed.port or _port_for_scheme(parsed.scheme)
+            entry.latency_ms = _tcp_latency(parsed.hostname, port)
+            if not self.stop_event.is_set():
+                test_url = entry.url.rstrip("/") + "/" + self.test_path.lstrip("/")
+                self._measure_speed(test_url)
         except urllib.error.HTTPError as exc:
             entry.status = MirrorStatus.ERROR
             entry.error_msg = f"HTTP {exc.code}"
@@ -112,7 +105,12 @@ class MirrorTester(QObject):
             entry.status = MirrorStatus.ERROR
             entry.error_msg = str(exc)[:55]
 
-        if entry.status == MirrorStatus.TESTING:
+        if self.stop_event.is_set():
+            entry.status = MirrorStatus.SKIPPED
+            entry.speed_mbps = None
+            entry.instant_mbps = None
+            entry.error_msg = ""
+        elif entry.status == MirrorStatus.TESTING:
             if entry.speed_mbps is not None and entry.speed_mbps > 0:
                 entry.status = MirrorStatus.DONE
             else:
@@ -126,7 +124,8 @@ class MirrorTester(QObject):
         entry = self.entry
         req = urllib.request.Request(url)
         req.add_header("Range", f"bytes=0-{RANGE_BYTES - 1}")
-        req.add_header("User-Agent", "MirrorBench/1.0 (mirror speed tester)")
+        req.add_header("User-Agent", "MirrorBench/1.1 (mirror speed tester)")
+        req.add_header("Accept-Encoding", "identity")
 
         with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT, context=_SSL_CTX) as resp:
             t_start = time.perf_counter()
@@ -135,7 +134,7 @@ class MirrorTester(QObject):
             total_bytes = 0
 
             while not self.stop_event.is_set():
-                chunk = resp.read(CHUNK_SIZE)
+                chunk = resp.read(min(CHUNK_SIZE, RANGE_BYTES - total_bytes))
                 if not chunk:
                     break
 
@@ -155,10 +154,9 @@ class MirrorTester(QObject):
                 if total_bytes >= RANGE_BYTES:
                     break
 
-            # Final sample from remaining bytes
-            now = time.perf_counter()
-            total_elapsed = now - t_start
-            if total_elapsed > 0 and total_bytes > 0:
+            total_elapsed = time.perf_counter() - t_start
+            if total_elapsed > 0 and total_bytes > 0 and not self.stop_event.is_set():
                 overall = (total_bytes / total_elapsed) / (1024 * 1024)
                 entry.add_speed_sample(overall)
+                entry.speed_mbps = overall
                 self.speed_updated.emit(entry, overall)

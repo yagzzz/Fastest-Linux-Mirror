@@ -30,9 +30,9 @@ RELEASES = [
 DEFAULT_RELEASE = "noble"
 RELEASE_LABELS = {
     "plucky":   "25.04 (Plucky Puffin)",
-    "noble":    "24.04 LTS (Noble Numbat) ★",
+    "noble":    "24.04 LTS (Noble Numbat)",
     "oracular": "24.10 (Oracular Oriole)",
-    "jammy":    "22.04 LTS (Jammy Jellyfish) ★",
+    "jammy":    "22.04 LTS (Jammy Jellyfish)",
     "focal":    "20.04 LTS (Focal Fossa)",
     "mantic":   "23.10 (Mantic Minotaur)",
     "lunar":    "23.04 (Lunar Lobster)",

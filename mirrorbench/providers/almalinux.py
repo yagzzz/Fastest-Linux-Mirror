@@ -20,7 +20,7 @@ NAME = "AlmaLinux"
 RELEASES = ["9.6", "9.5", "9.4", "9.3", "8.10", "8.9"]
 DEFAULT_RELEASE = "9.6"
 RELEASE_LABELS = {
-    "9.6":  "9.6 (Latest) ★",
+    "9.6":  "9.6 (Latest)",
     "9.5":  "9.5",
     "9.4":  "9.4",
     "9.3":  "9.3",

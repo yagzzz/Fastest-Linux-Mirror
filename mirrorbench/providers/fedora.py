@@ -19,7 +19,7 @@ NAME = "Fedora"
 RELEASES = ["43", "42", "41", "40", "39"]
 DEFAULT_RELEASE = "43"
 RELEASE_LABELS = {
-    "43": "Fedora 43 (Latest) ★",
+    "43": "Fedora 43 (Latest)",
     "42": "Fedora 42",
     "41": "Fedora 41",
     "40": "Fedora 40",

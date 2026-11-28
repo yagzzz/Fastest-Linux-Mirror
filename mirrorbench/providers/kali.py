@@ -20,7 +20,7 @@ NAME = "Kali Linux"
 RELEASES = ["kali-rolling", "kali-last-snapshot"]
 DEFAULT_RELEASE = "kali-rolling"
 RELEASE_LABELS = {
-    "kali-rolling":       "Rolling (Latest) ★",
+    "kali-rolling":       "Rolling (Latest)",
     "kali-last-snapshot": "Last Snapshot (Stable)",
 }
 TEST_PATH = "dists/{release}/Release"

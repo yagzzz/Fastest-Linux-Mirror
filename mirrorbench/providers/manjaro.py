@@ -22,7 +22,7 @@ NAME = "Manjaro"
 RELEASES = ["stable", "testing", "unstable"]
 DEFAULT_RELEASE = "stable"
 RELEASE_LABELS = {
-    "stable":   "Stable ★",
+    "stable":   "Stable",
     "testing":  "Testing (RC)",
     "unstable": "Unstable (Edge)",
 }

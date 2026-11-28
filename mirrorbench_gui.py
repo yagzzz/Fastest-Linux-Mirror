@@ -74,7 +74,7 @@ def main() -> None:
 
     app = QApplication(sys.argv)
     app.setApplicationName("MirrorBench")
-    app.setApplicationVersion("1.0.0")
+    app.setApplicationVersion("1.1.0")
     app.setOrganizationName("MirrorBench")
 
     # Set app icon if available
